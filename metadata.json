@@ -1,0 +1,6 @@
+{
+  "name": "Lighthouse",
+  "description": "Enterprise RAG policy helpdesk where employees ask HR, IT, and company policy questions for cited answers, with document chunking, knowledge-gap analytics, and AWS architecture blueprint.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

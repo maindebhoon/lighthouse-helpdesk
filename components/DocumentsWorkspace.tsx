@@ -50,24 +50,25 @@ export default function DocumentsWorkspace({
   const [uploadNotice, setUploadNotice] = useState<string | null>(null);
   const [uploadError, setUploadError] = useState<string | null>(null);
 
-  // Create / Paste Policy Modal state
-  const [showCreateModal, setShowCreateModal] = useState(false);
-  const [draftTitle, setDraftTitle] = useState('');
-  const [draftCategory, setDraftCategory] = useState<PolicyCategory>('HR & Leave');
-  const [draftContent, setDraftContent] = useState('');
+  // Create / Paste Policy Modal state (initialized directly from draftGapTopic when jumping from Analytics)
+  const initialCleanTopic = draftGapTopic ? draftGapTopic.replace(/\?+$/, '').trim() : '';
+  const [showCreateModal, setShowCreateModal] = useState(Boolean(draftGapTopic));
+  const [draftTitle, setDraftTitle] = useState(
+    initialCleanTopic ? `Policy Addendum — ${initialCleanTopic.slice(0, 48)}` : ''
+  );
+  const [draftCategory, setDraftCategory] = useState<PolicyCategory>(
+    initialCleanTopic ? inferCategory(initialCleanTopic, initialCleanTopic) : 'HR & Leave'
+  );
+  const [draftContent, setDraftContent] = useState(
+    draftGapTopic
+      ? `# ${initialCleanTopic}\n\nWrite the official company policy answering: "${draftGapTopic}".\n\n# Eligibility & Approval\nState who qualifies, any limits or dollar caps, and where employees should submit requests.`
+      : ''
+  );
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // If coming from Analytics "Draft Policy Doc" for a Knowledge Gap, pre-open modal
   useEffect(() => {
     if (draftGapTopic) {
-      const cleanTopic = draftGapTopic.replace(/\?+$/, '').trim();
-      setDraftTitle(`Policy Addendum — ${cleanTopic.slice(0, 48)}`);
-      setDraftCategory(inferCategory(cleanTopic, cleanTopic));
-      setDraftContent(
-        `# ${cleanTopic}\n\nWrite the official company policy answering: "${draftGapTopic}".\n\n# Eligibility & Approval\nState who qualifies, any limits or dollar caps, and where employees should submit requests.`
-      );
-      setShowCreateModal(true);
       onClearDraftGap();
     }
   }, [draftGapTopic, onClearDraftGap]);

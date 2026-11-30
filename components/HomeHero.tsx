@@ -86,9 +86,11 @@ export default function HomeHero({
     ];
 
     if (prefersReduced) {
-      setDisplayValues(targets);
       animatedOnceRef.current = true;
-      return;
+      const rafId = requestAnimationFrame(() => {
+        setDisplayValues(targets);
+      });
+      return () => cancelAnimationFrame(rafId);
     }
 
     const startAnimation = () => {

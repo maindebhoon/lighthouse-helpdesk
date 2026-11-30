@@ -31,26 +31,33 @@ export default function LighthouseApp() {
 
   // Hydrate persisted workspace documents and analytics logs on mount
   useEffect(() => {
-    try {
-      const savedDocs = window.localStorage.getItem(STORAGE_DOCS_KEY);
-      const savedLogs = window.localStorage.getItem(STORAGE_LOGS_KEY);
-      if (savedDocs) {
-        const parsedDocs = JSON.parse(savedDocs) as PolicyDocument[];
-        if (Array.isArray(parsedDocs) && parsedDocs.length > 0) {
-          setDocuments(parsedDocs);
+    let cancelled = false;
+    void Promise.resolve().then(() => {
+      if (cancelled) return;
+      try {
+        const savedDocs = window.localStorage.getItem(STORAGE_DOCS_KEY);
+        const savedLogs = window.localStorage.getItem(STORAGE_LOGS_KEY);
+        if (savedDocs) {
+          const parsedDocs = JSON.parse(savedDocs) as PolicyDocument[];
+          if (Array.isArray(parsedDocs) && parsedDocs.length > 0) {
+            setDocuments(parsedDocs);
+          }
         }
-      }
-      if (savedLogs) {
-        const parsedLogs = JSON.parse(savedLogs) as QueryLogEntry[];
-        if (Array.isArray(parsedLogs)) {
-          setLogs(parsedLogs);
+        if (savedLogs) {
+          const parsedLogs = JSON.parse(savedLogs) as QueryLogEntry[];
+          if (Array.isArray(parsedLogs)) {
+            setLogs(parsedLogs);
+          }
         }
+      } catch {
+        // ignore storage access issues
+      } finally {
+        setHydrated(true);
       }
-    } catch {
-      // ignore storage access issues
-    } finally {
-      setHydrated(true);
-    }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {

@@ -48,7 +48,7 @@ export default function AskWorkspace({
   onRateQuery,
   onNavigate,
 }: AskWorkspaceProps) {
-  const [question, setQuestion] = useState('');
+  const [question, setQuestion] = useState(prefillQuestion ?? '');
   const [mode, setMode] = useState<RetrievalMode>('embeddings');
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -59,9 +59,8 @@ export default function AskWorkspace({
 
   useEffect(() => {
     if (prefillQuestion) {
-      setQuestion(prefillQuestion);
-      onClearPrefill();
       inputRef.current?.focus();
+      onClearPrefill();
     }
   }, [prefillQuestion, onClearPrefill]);
 
